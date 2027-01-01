@@ -1,0 +1,6 @@
+__pycache__/
+*.acreplay
+*.converting
+build/
+dist/
+*.spec
