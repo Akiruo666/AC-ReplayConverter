@@ -4,13 +4,13 @@ Converts original Assetto Corsa replays (`.acreplay`, version 16) to the much sm
 [new replay format](https://docs.acstuff.club/general/replays/) of Custom Shaders Patch. It works on files only:
 the game does not have to run, and the original is never changed or deleted.
 
-**Status: first version. Not yet tried in the game.** The new files read correctly with the example reader from
+**Status: first version.** A converted replay plays in the game. The new files read correctly with the example reader from
 CSP's format page and with AC Overtake Finder. Keep your originals until you have played the new file in the game.
 
 | Replay | Original | New |
 |---|---|---|
-| 6 cars, 3.5 minutes | 15.4 MB | 0.72 MB (21×) |
-| 24 cars, 43 minutes (made by repeating the one above) | 639 MB | 21.6 MB (30×) |
+| 6 cars, 3.5 minutes | 15.4 MB | 0.88 MB (18×) |
+| 24 cars, 43 minutes (made by repeating the one above, without CSP's extra data) | 639 MB | 21.6 MB (30×) |
 
 ## Use
 
@@ -35,8 +35,8 @@ The new format keeps only the moments needed to draw the movement again, so it i
 Left out, because the old file does not say how to read it or the new format needs something the old one lacks:
 
 - movement of loose track objects (cones and such): they stay in place
-- tyre deformation, exhaust flames, and extra data of car scripts and Lua apps
-- lights, wipers, clutch and handbrake if they were stored by a CSP version with another layout than `EXT_PERCAR_v7`
+- exhaust flames, and extra data of car scripts and Lua apps
+- lights, wipers, clutch, handbrake, tyre deformation and off-track moments if they were stored by a CSP version with another layout than `EXT_PERCAR_v7`
 
 Tyre wear, contacts and driver changes were never in the old file, so they are not in the new one either.
 

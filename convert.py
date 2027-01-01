@@ -125,6 +125,9 @@ SLOW = [number("lap_time", I32, 1, LINEAR), number("last_lap", I32), number("bes
         fixed("engine_life", 0.1, 1, HOLD), number("dirt", U8, 4), number("damage255", U8, 5),
         fixed("water", 0.1, 1, HOLD), fixed("virtual_km", 0.001, 4, HOLD), fixed("wear", 0.001, 4, HOLD),
         fixed("grain", 0.001, 4, HOLD), fixed("blister", 0.001, 4, HOLD), fixed("flat_spot", 0.001, 4, HOLD)]
+EXT_CAR = [Field("squashed", F16, 4, LINEAR, FIXED2T, 0.0005), Field("contact_normal", F16, 8, LINEAR, FIXED2T, 0.002),
+           Field("skew", F16, 8, LINEAR, FIXED2T, 0.0005), number("ground_type", U8, 4), number("tyre_flags", U8, 4),
+           number("turbo_bov", U8), number("gear_label", U8, 2), number("radius_offset", U8, 4, LINEAR)]
 WEATHER_FIELDS = [Field("day_time", F64, 1, LINEAR, FIXED2T, 0.001), Field("track_datetime", F64, 1, LINEAR, FIXED2T, 0.001),
                   number("type_current", U8), number("type_next", U8), number("transition", U16, 1, LINEAR)] + [
     Field(n, F16, 1, LINEAR, SHUFFLE) for n in ("temperature_ambient", "temperature_road", "wind_direction", "wind_speed",
@@ -283,6 +286,13 @@ def convert_car(path, index):
     b.add_plain(stream("inputs", INPUTS),
                 [clean(d["steer"]), gas, d["brake"], clutch, gear, d["status"], zero, zero, flags, diff, hand, wipers, shown],
                 [0.5, 2, 2, 2, None, None, None, None, None, 3, 2, None, None])
+    if extra is not None:
+        # tyres on the ground; ground_type (0 grass, 1 dirt, 2 snow, 255 other) tells when a car leaves the track
+        x = extra["wheels"]
+        b.add_plain(stream("ext_car", EXT_CAR),
+                    [clean(x["squashed"]), clean(x["contact_normal"]), clean(x["skew"]), x["ground_type"], x["tyre_flags"],
+                     zero, np.zeros((n, 2), np.int64), extra["radius_offset"]],
+                    [0.002, 0.01, 0.002, None, None, None, None, 2])
     # laps, dirt, damage
     none4 = np.zeros((n, 4))
     b.add_plain(stream("slow", SLOW),
@@ -366,7 +376,7 @@ def session_part(replay, clock, warnings):
                          struct.pack("<I", len(raw)) + raw + replay.buf[at:at + size]))
     names = {n.split(":")[0] for n, _a, _s in replay.sections}
     if any(n.startswith("EXT_PERCAR") for n in names) and "EXT_PERCAR_v7" not in names:
-        warnings.append("Lights, clutch and other extra car data were stored by another CSP version and are left out.")
+        warnings.append("Lights, clutch, off-track moments and other extra car data were stored by another CSP version and are left out.")
     if any(n.startswith("EXT_EXTRASTREAM") for n in names):
         warnings.append("Extra data of car scripts or apps is left out.")
     if replay.objects:

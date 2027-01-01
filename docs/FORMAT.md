@@ -12,13 +12,18 @@ checked on a real race (6 cars, 7107 frames).
 - **Speed** is the derivative of the position. If it is not (possible for cars seen over the network), the converter
   takes the speed from the positions.
 - **`EXT_PERCAR_v7`** (108 bytes per frame): byte 93 is the gear the car shows, 95 the clutch, 98 the actual gas
-  (1 + 254 × gas). The first 80 bytes are 20 per wheel (tyre deformation) and are not used.
+  (1 + 254 × gas). The first 80 bytes are 20 per wheel: byte 8
+  `squashed` (follows the wheel load, correlation 0.95), 10 the ground type (`ac.SurfaceType`: 0 grass, 1 dirt, 2 snow,
+  255 other; the tyres get dirty on the same frames), 12 and 16 two numbers each. These go to the stream `ext_car`;
+  without the ground type the game does not show when a car leaves the track.
 - **`EXT_PERFRAME_v1`** (56 bytes): time of day, date, weather types, temperatures, wind and humidity have sensible values.
 - **`EXT_PERRACEFRAME_v1`** (16 bytes): two session timers in ms and the flag.
 - **Fuel** drops by the same number each lap and matches `fuel_laps` as the laps left, so it is taken as litres.
 
 ## Assumptions, to check with more replays or in the game
 
+- In `EXT_PERCAR_v7` per wheel: byte 11 `tyre_flags` (always 0), 12 `contact_normal` (leans with the car), 16 `skew`
+  (follows cornering and wheel slip); bytes 104-107 `radius_offset`. Bytes 0-7, 80-87 and 96-101 are not used.
 - Light bits (bytes 88-89), wipers (91) and handbrake (92) of `EXT_PERCAR_v7`: from the community parser, all zero in the race.
 - Pressure, rain and `var` in the weather block: placed by order and size; only `var[0]` was not zero.
 - Engine life × 1000 / 255, turbo boost / 255, wing angle as 0 to 100.

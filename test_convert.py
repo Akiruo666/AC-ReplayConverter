@@ -77,6 +77,8 @@ def make_replay(path, kinds, objects=0, csp=True, frames=FRAMES):
             for i in range(len(kinds)):
                 x = np.zeros(frames, PERCAR)
                 x["clutch"], x["car_flags"], x["gear_shown"] = 200, 8, 3
+                x["wheels"]["ground_type"] = 255
+                x["wheels"]["ground_type"][100:125, 2] = 1      # one wheel on dirt
                 z = zlib.compress(x.tobytes())
                 f.write(text("EXT_PERCAR_v7:%d" % i) + struct.pack("<I", len(z)) + z)
             f.write(FOOTER + struct.pack("<II", at, 1))
@@ -152,6 +154,10 @@ def run():
                 gear = data[0, i, "inputs"]
                 k = np.searchsorted(gear[0], frames * 30000, "right") - 1
                 good &= check("%s: gear exact on every frame" % kind, (gear[1]["gear"][k, 0] == d["gear"][frames]).all())
+                ext = data[0, i, "ext_car"]
+                k = np.searchsorted(ext[0], frames * 30000, "right") - 1
+                dirt = frames[ext[1]["ground_type"][k, 2] == 1]
+                good &= check("%s: off the track on the same frames" % kind, dirt.tolist() == list(range(100, 125)), dirt)
                 if kind == "leaves":
                     good &= check("leaves: no rows after that", t[-1] == 669 * 30000, t[-1])
                 if kind == "jumps":

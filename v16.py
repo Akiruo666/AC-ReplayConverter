@@ -40,10 +40,13 @@ WEATHER = np.dtype({
 # session timers, 16 bytes per frame (EXT_PERRACEFRAME_v1)
 RACE = np.dtype({"names": ["to_start", "left", "flag", "session"], "formats": ["<f4", "<f4", "u1", "u1"],
                  "offsets": [0, 4, 8, 9], "itemsize": 16})
-# extra car data, 108 bytes per frame (EXT_PERCAR_v7); the tyre deformation (bytes 0-79) is not used
-PERCAR = np.dtype({"names": ["car_flags", "wipers", "handbrake", "gear_shown", "clutch", "actual_gas"],
-                   "formats": ["<u2", "u1", "u1", "u1", "u1", "u1"],
-                   "offsets": [88, 91, 92, 93, 95, 98], "itemsize": 108})
+# extra car data, 108 bytes per frame (EXT_PERCAR_v7): first 20 bytes per wheel, then the car
+WHEEL = np.dtype({"names": ["squashed", "ground_type", "tyre_flags", "contact_normal", "skew"],
+                  "formats": ["<f2", "u1", "u1", "2<f2", "2<f2"], "offsets": [8, 10, 11, 12, 16], "itemsize": 20})
+PERCAR = np.dtype({"names": ["wheels", "car_flags", "wipers", "handbrake", "gear_shown", "clutch", "actual_gas",
+                             "radius_offset"],
+                   "formats": [(WHEEL, 4), "<u2", "u1", "u1", "u1", "u1", "u1", "4u1"],
+                   "offsets": [0, 88, 91, 92, 93, 95, 98, 104], "itemsize": 108})
 
 
 class ReplayError(Exception):
